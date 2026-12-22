@@ -2,9 +2,8 @@ name: Build Alaseb
 
 on:
 push:
-branches: [ main ]
-pull_request:
-branches: [ main ]
+branches:
+- main
 workflow_dispatch:
 
 jobs:
@@ -15,7 +14,24 @@ steps:
 - uses: actions/setup-node@v4
 with:
 node-version: 20
-cache: npm
-- run: npm ci --no-audit --no-fund
+- run: npm install --no-audit --no-fund
 - run: npx tsc --noEmit
 - run: npm run build
+
+windows-build:
+needs: web-build
+runs-on: windows-latest
+steps:
+- uses: actions/checkout@v4
+- uses: actions/setup-node@v4
+with:
+node-version: 20
+- run: npm install --no-audit --no-fund
+- run: npm run build
+- run: npm run build:win
+- uses: actions/upload-artifact@v4
+with:
+name: alaseb-windows
+path: |
+release/*.exe
+dist-electron/*.exe
